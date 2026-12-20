@@ -1,0 +1,1493 @@
+```html
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Blaze Hub - 100 Days at Sea Script</title>
+    <style>
+        /* Design Tokens & Theme */
+        :root {
+            --bg-main: #0a0b0f;
+            --bg-card: #12141d;
+            --bg-input: #08090d;
+            --border-color: #232738;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #ff5722;
+            --accent-hover: #ff7043;
+            --accent-glow: rgba(255, 87, 34, 0.35);
+            --success: #00e676;
+            --success-hover: #00c853;
+            --success-bg: rgba(0, 230, 118, 0.12);
+            --warning: #ffb300;
+            --warning-bg: rgba(255, 179, 0, 0.12);
+            --danger: #ff3d57;
+            --danger-bg: rgba(255, 61, 87, 0.14);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", "Prompt", sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 16px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Decorative background glow (never intercepts taps) */
+        .bg-glow {
+            position: fixed;
+            top: -120px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 560px;
+            height: 360px;
+            background: radial-gradient(circle, rgba(255, 87, 34, 0.2) 0%, rgba(10, 11, 15, 0) 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            position: relative;
+            z-index: 1;
+            margin-top: 6px;
+            margin-bottom: 32px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #ff5722 0%, #ff9800 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            box-shadow: 0 4px 16px var(--accent-glow);
+            flex-shrink: 0;
+        }
+
+        .brand-text h1 {
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            line-height: 1.1;
+        }
+
+        .brand-text h1 span {
+            color: var(--accent);
+        }
+
+        .brand-text p {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Global Button Rules (Android & Touch friendly) */
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            touch-action: manipulation;
+            min-height: 48px;
+            border: none;
+            outline: none;
+            transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+        }
+
+        button:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+
+        .btn-admin {
+            padding: 0 14px;
+            border-radius: 12px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .btn-admin:hover {
+            border-color: var(--accent);
+            background-color: #191d2b;
+        }
+
+        /* Main Card */
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+        }
+
+        .card-accent-bar {
+            height: 4px;
+            width: 100%;
+            background: linear-gradient(90deg, #ff5722, #ff9800, #ff5722);
+        }
+
+        .card-body {
+            padding: 22px 18px;
+        }
+
+        .badge-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-game {
+            background: rgba(255, 87, 34, 0.14);
+            color: #ff8a65;
+            border: 1px solid rgba(255, 87, 34, 0.35);
+        }
+
+        .badge-live {
+            background: rgba(0, 230, 118, 0.12);
+            color: var(--success);
+            border: 1px solid rgba(0, 230, 118, 0.3);
+        }
+
+        .dot-live {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: var(--success);
+            box-shadow: 0 0 8px var(--success);
+        }
+
+        .title {
+            text-align: center;
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1.35;
+            margin-bottom: 6px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 18px;
+        }
+
+        /* Progress Bar */
+        .progress-wrap {
+            margin-bottom: 18px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .progress-label .pct {
+            color: var(--accent);
+        }
+
+        .progress-label .pct.done {
+            color: var(--success);
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 12px;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            overflow: hidden;
+            padding: 2px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ff5722, #ff9800);
+            border-radius: 999px;
+            transition: width 0.35s ease, background 0.35s ease;
+        }
+
+        .progress-fill.done {
+            background: linear-gradient(90deg, #00c853, #00e676);
+        }
+
+        /* Alert / Warning Box */
+        .alert-box {
+            display: none;
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-size: 13px;
+            line-height: 1.5;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .alert-box.show {
+            display: block;
+        }
+
+        .alert-box.danger {
+            background-color: var(--danger-bg);
+            border: 1px solid rgba(255, 61, 87, 0.45);
+            color: #ff8a99;
+        }
+
+        .alert-box.waiting {
+            background-color: var(--warning-bg);
+            border: 1px solid rgba(255, 179, 0, 0.45);
+            color: #ffd54f;
+        }
+
+        .alert-box.success {
+            background-color: var(--success-bg);
+            border: 1px solid rgba(0, 230, 118, 0.45);
+            color: var(--success);
+        }
+
+        /* Step Buttons */
+        .steps {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .btn-step {
+            width: 100%;
+            min-height: 58px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background-color: #191c28;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            font-size: 15px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            text-align: left;
+        }
+
+        .btn-step .step-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-step .step-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .btn-step .step-status {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .btn-step.active {
+            background: linear-gradient(135deg, #ff5722 0%, #e64a19 100%);
+            border-color: #ff7043;
+            color: #ffffff;
+            box-shadow: 0 6px 20px var(--accent-glow);
+        }
+
+        .btn-step.active .step-status {
+            background: rgba(0, 0, 0, 0.28);
+            color: #ffffff;
+        }
+
+        .btn-step.waiting {
+            background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+            border-color: #ffb300;
+            color: #ffffff;
+        }
+
+        .btn-step.waiting .step-status {
+            background: rgba(0, 0, 0, 0.28);
+            color: #fff;
+        }
+
+        .btn-step.completed {
+            background-color: var(--success-bg);
+            border-color: rgba(0, 230, 118, 0.55);
+            color: var(--success);
+            cursor: default;
+        }
+
+        .btn-step.completed .step-icon {
+            background: rgba(0, 230, 118, 0.2);
+        }
+
+        .btn-step.completed .step-status {
+            background: rgba(0, 230, 118, 0.2);
+            color: var(--success);
+        }
+
+        .btn-step:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .btn-step.completed:disabled {
+            opacity: 1;
+        }
+
+        /* Script Unlock Box */
+        .script-section {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 16px;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .script-section.unlocked {
+            border-color: rgba(0, 230, 118, 0.6);
+            box-shadow: 0 0 26px rgba(0, 230, 118, 0.14);
+        }
+
+        .locked-notice {
+            text-align: center;
+            padding: 16px 8px;
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .locked-notice .lock-emoji {
+            font-size: 28px;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .unlocked-content {
+            display: none;
+        }
+
+        .unlocked-content.show {
+            display: block;
+        }
+
+        .unlocked-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--success);
+        }
+
+        .code-box {
+            background-color: #050608;
+            border: 1px solid #22293a;
+            border-radius: 12px;
+            padding: 14px;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 12px;
+            line-height: 1.6;
+            color: #fde68a;
+            white-space: pre;
+            overflow-x: auto;
+            margin-bottom: 14px;
+            user-select: all;
+            -webkit-user-select: all;
+        }
+
+        .btn-copy {
+            width: 100%;
+            min-height: 52px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #00e676 0%, #00c853 100%);
+            color: #051b0e;
+            font-size: 15px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 6px 20px rgba(0, 230, 118, 0.32);
+            margin-bottom: 10px;
+        }
+
+        .btn-copy:hover {
+            background: linear-gradient(135deg, #69f0ae 0%, #00e676 100%);
+        }
+
+        .btn-reset {
+            width: 100%;
+            min-height: 48px;
+            border-radius: 12px;
+            background-color: #191c28;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .btn-reset:hover {
+            color: var(--text-main);
+            border-color: #475569;
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 16px;
+            line-height: 1.5;
+        }
+
+        .btn-footer-lock {
+            display: none;
+            margin: 10px auto 0;
+            padding: 0 14px;
+            border-radius: 10px;
+            background-color: rgba(255, 61, 87, 0.14);
+            border: 1px solid rgba(255, 61, 87, 0.45);
+            color: #ff8a99;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .btn-footer-lock.show {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Admin & PIN Modals */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 100;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 460px;
+            max-height: 90vh;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+        }
+
+        .modal-header {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #0e1017;
+        }
+
+        .modal-header h2 {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .btn-close-x {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background-color: #191c28;
+            color: var(--text-main);
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-body {
+            padding: 16px 18px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            min-height: 48px;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: var(--accent);
+        }
+
+        .form-group textarea.mono {
+            font-family: "Courier New", Courier, monospace;
+            font-size: 12px;
+            color: #fde68a;
+            line-height: 1.5;
+        }
+
+        .modal-footer {
+            padding: 14px 18px;
+            border-top: 1px solid var(--border-color);
+            background-color: #0e1017;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+
+        .btn-modal {
+            padding: 0 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .btn-save {
+            background-color: var(--accent);
+            color: #fff;
+            flex: 1;
+        }
+
+        .btn-restore {
+            background-color: #191c28;
+            border: 1px solid var(--border-color);
+            color: #ffd54f;
+        }
+
+        .btn-cancel {
+            background-color: #191c28;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+        }
+
+        /* PIN Gate Styles */
+        .pin-card {
+            max-width: 380px;
+        }
+
+        .pin-input {
+            width: 100%;
+            min-height: 54px;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 12px 16px;
+            color: var(--text-main);
+            font-family: "Courier New", Courier, monospace;
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: 10px;
+            text-align: center;
+            outline: none;
+        }
+
+        .pin-input:focus {
+            border-color: var(--accent);
+        }
+
+        .pin-input.error {
+            border-color: var(--danger);
+            box-shadow: 0 0 0 3px rgba(255, 61, 87, 0.22);
+            animation: pinShake 0.3s ease;
+        }
+
+        @keyframes pinShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-7px); }
+            75% { transform: translateX(7px); }
+        }
+
+        .pin-error {
+            display: none;
+            font-size: 13px;
+            font-weight: 700;
+            color: #ff8a99;
+            background-color: var(--danger-bg);
+            border: 1px solid rgba(255, 61, 87, 0.45);
+            border-radius: 10px;
+            padding: 9px 12px;
+            text-align: center;
+        }
+
+        .pin-error.show {
+            display: block;
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .key-btn {
+            min-height: 50px;
+            border-radius: 12px;
+            background-color: #191c28;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .key-btn:hover {
+            border-color: var(--accent);
+            background-color: #202536;
+        }
+
+        .key-btn.key-clear {
+            font-size: 14px;
+            color: #ff8a99;
+        }
+
+        .key-btn.key-ok {
+            font-size: 14px;
+            background: linear-gradient(135deg, #ff5722 0%, #e64a19 100%);
+            border-color: #ff7043;
+            color: #fff;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background-color: #141824;
+            border: 1px solid var(--success);
+            color: #ffffff;
+            padding: 12px 20px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            z-index: 200;
+            max-width: 92vw;
+            text-align: center;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.warn {
+            border-color: var(--danger);
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-glow" aria-hidden="true"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="brand">
+                <div class="brand-logo">🔥</div>
+                <div class="brand-text">
+                    <h1>BLAZE <span>HUB</span></h1>
+                    <p>Ad-Gate Script Unlock</p>
+                </div>
+            </div>
+            <button type="button" id="openAdminBtn" class="btn-admin" onclick="openAdmin()">
+                ⚙️ ตั้งค่า / แอดมิน
+            </button>
+        </header>
+
+        <!-- Main Card -->
+        <main class="card">
+            <div class="card-accent-bar"></div>
+            <div class="card-body">
+                <div class="badge-row">
+                    <span id="uiGameBadge" class="badge badge-game">🎮 100 Days at Sea</span>
+                    <span class="badge badge-live"><span class="dot-live"></span> พร้อมใช้งาน</span>
+                </div>
+
+                <h2 id="uiTitle" class="title">100 Days at Sea - Blaze Hub Script</h2>
+                <p id="uiSubtitle" class="subtitle">
+                    กดดูโฆษณาให้ครบทั้ง 2 ขั้นตอน (ค้างหน้าโฆษณาอย่างน้อย 5 วินาทีต่ออัน) เพื่อปลดล็อกสคริปต์
+                </p>
+
+                <!-- Progress Bar -->
+                <div class="progress-wrap">
+                    <div class="progress-label">
+                        <span>ความคืบหน้าการปลดล็อก</span>
+                        <span id="progressText" class="pct">0%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div id="progressFill" class="progress-fill"></div>
+                    </div>
+                </div>
+
+                <!-- Live Verification Status / Warning Box -->
+                <div id="alertBox" class="alert-box" role="alert"></div>
+
+                <!-- 2-Step Ad Gate Buttons -->
+                <div class="steps">
+                    <button type="button" id="btnStep1" class="btn-step active" onclick="startAdStep(1)">
+                        <span class="step-left">
+                            <span id="iconStep1" class="step-icon">📢</span>
+                            <span id="textStep1">ดูโฆษณาอันที่ 1</span>
+                        </span>
+                        <span id="statusStep1" class="step-status">แตะเพื่อดู</span>
+                    </button>
+
+                    <button type="button" id="btnStep2" class="btn-step" disabled onclick="startAdStep(2)">
+                        <span class="step-left">
+                            <span id="iconStep2" class="step-icon">📺</span>
+                            <span id="textStep2">ดูโฆษณาอันที่ 2</span>
+                        </span>
+                        <span id="statusStep2" class="step-status">รอขั้นที่ 1</span>
+                    </button>
+                </div>
+
+                <!-- Script Unlock Box -->
+                <section id="scriptSection" class="script-section">
+                    <div id="lockedNotice" class="locked-notice">
+                        <span class="lock-emoji">🔒</span>
+                        สคริปต์ถูกล็อกอยู่ กรุณาดูโฆษณาให้ครบทั้ง 2 ขั้นตอนเพื่อปลดล็อก
+                    </div>
+
+                    <div id="unlockedContent" class="unlocked-content">
+                        <div class="unlocked-header">
+                            <span>🔓 ปลดล็อกสคริปต์สำเร็จ</span>
+                            <span>100%</span>
+                        </div>
+                        <pre id="scriptCodeDisplay" class="code-box"></pre>
+                        <button type="button" id="btnCopy" class="btn-copy" onclick="copyScript()">
+                            📋 คัดลอกสคริปต์
+                        </button>
+                        <button type="button" id="btnReset" class="btn-reset" onclick="resetAll()">
+                            🔄 รีเซ็ตความคืบหน้า
+                        </button>
+                    </div>
+                </section>
+
+                <p class="footer-note">
+                    Blaze Hub • ระบบตรวจสอบการดูโฆษณาจริง (ห้ามกดแปลภาษาตอนคัดลอกสคริปต์)
+                </p>
+                <div style="text-align: center;">
+                    <button type="button" id="btnFooterLock" class="btn-footer-lock" onclick="lockAdminSession()">
+                        🔒 ล็อกแอดมิน
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Admin PIN Gate Modal (no hint or display of PIN anywhere) -->
+    <div id="pinModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+        <div class="modal-card pin-card">
+            <div class="modal-header">
+                <h2 id="pinModalTitle">🔐 ยืนยันตัวตนแอดมิน</h2>
+                <button type="button" id="closePinX" class="btn-close-x" aria-label="ปิด" onclick="closePinModal()">✕</button>
+            </div>
+
+            <form id="pinForm" class="modal-body" autocomplete="off" onsubmit="verifyPinSubmit(event)">
+                <div class="form-group">
+                    <label for="pinInput">กรอกรหัสผ่านแอดมิน</label>
+                    <input
+                        type="password"
+                        id="pinInput"
+                        class="pin-input"
+                        inputmode="numeric"
+                        pattern="[0-9]*"
+                        autocomplete="off"
+                        autocorrect="off"
+                        autocapitalize="off"
+                        spellcheck="false"
+                        maxlength="12"
+                        aria-label="กรอกรหัสผ่านแอดมิน"
+                    >
+                </div>
+
+                <div id="pinError" class="pin-error" role="alert">รหัสผ่านไม่ถูกต้อง</div>
+
+                <div class="keypad" aria-label="แป้นพิมพ์ตัวเลข">
+                    <button type="button" class="key-btn" onclick="appendPinDigit('1')">1</button>
+                    <button type="button" class="key-btn" onclick="appendPinDigit('2')">2</button>
+                    <button type="button" class="key-btn" onclick="appendPinDigit('3')">3</button>
+                    <button type="button" class="key-btn" onclick="appendPinDigit('4')">4</button>
+                    <button type="button" class="key-btn" onclick="appendPinDigit('5')">5</button>
+                    <button type="button" class="key-btn" onclick="appendPinDigit('6')">6</button>
+                    <button type="button" class="key-btn" onclick="appendPinDigit('7')">7</button>
+                    <button type="button" class="key-btn" onclick="appendPinDigit('8')">8</button>
+                    <button type="button" class="key-btn" onclick="appendPinDigit('9')">9</button>
+                    <button type="button" class="key-btn key-clear" onclick="backspacePinDigit()">⌫</button>
+                    <button type="button" class="key-btn" onclick="appendPinDigit('0')">0</button>
+                    <button type="submit" class="key-btn key-ok">ตกลง</button>
+                </div>
+            </form>
+
+            <div class="modal-footer">
+                <button type="button" id="btnClosePin" class="btn-modal btn-cancel" onclick="closePinModal()">ปิด</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Settings Modal -->
+    <div id="adminModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="adminModalTitle">⚙️ ตั้งค่า / แอดมิน</h2>
+                <button type="button" id="closeAdminX" class="btn-close-x" aria-label="ปิด" onclick="closeAdmin()">✕</button>
+            </div>
+
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="inputTitle">ชื่อหัวข้อ (Title)</label>
+                    <input type="text" id="inputTitle" placeholder="100 Days at Sea - Blaze Hub Script">
+                </div>
+
+                <div class="form-group">
+                    <label for="inputBadge">ป้ายชื่อเกม (Game Badge)</label>
+                    <input type="text" id="inputBadge" placeholder="100 Days at Sea">
+                </div>
+
+                <div class="form-group">
+                    <label for="inputAd1Url">ลิงก์โฆษณาอันที่ 1 (Ad 1 URL)</label>
+                    <input type="url" id="inputAd1Url" placeholder="https://linkvertise.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="inputAd2Url">ลิงก์โฆษณาอันที่ 2 (Ad 2 URL)</label>
+                    <input type="url" id="inputAd2Url" placeholder="https://loot-link.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="inputWait">เวลาขั้นต่ำที่ต้องดูโฆษณา (วินาที)</label>
+                    <input type="number" id="inputWait" min="1" max="60" value="5">
+                </div>
+
+                <div class="form-group">
+                    <label for="inputScript">โค้ดสคริปต์ Lua</label>
+                    <textarea id="inputScript" rows="5" class="mono"></textarea>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" id="btnRestore" class="btn-modal btn-restore" onclick="restoreDefault()">คืนค่าเริ่มต้น</button>
+                <button type="button" id="btnCloseAdmin" class="btn-modal btn-cancel" onclick="closeAdmin()">ปิด</button>
+                <button type="button" id="btnSaveAdmin" class="btn-modal btn-save" onclick="saveAdmin()">บันทึกการตั้งค่า</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            // Verbatim default Lua script
+            var DEFAULT_SCRIPT =
+"-- คัดลอกห้ามกดแปลภาษานะครับ\n" +
+"        loadstring(game:HttpGet(\"https://loader.somtank.space/loader/100-days-at-sea-normal.lua\"))()\n" +
+"-- สามารถนำไปใส่ตัวรันเล่นได้เลย";
+
+            var DEFAULT_CONFIG = {
+                title: "100 Days at Sea - Blaze Hub Script",
+                gameBadge: "100 Days at Sea",
+                ad1Url: "https://linkvertise.com",
+                ad2Url: "https://loot-link.com",
+                waitSeconds: 5,
+                scriptCode: DEFAULT_SCRIPT
+            };
+
+            var STORAGE_KEY = "blaze_hub_adgate_v3_cfg";
+            var ADMIN_PIN = "90";
+            var memoryStorage = {};
+            var adminUnlockedSession = false;
+
+            // Safe localStorage wrapper with in-memory fallback
+            function storageGet(key) {
+                try {
+                    if (window.localStorage) {
+                        return window.localStorage.getItem(key);
+                    }
+                } catch (e) {}
+                return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
+            }
+
+            function storageSet(key, value) {
+                memoryStorage[key] = value;
+                try {
+                    if (window.localStorage) {
+                        window.localStorage.setItem(key, value);
+                    }
+                } catch (e) {}
+            }
+
+            function loadConfig() {
+                try {
+                    var raw = storageGet(STORAGE_KEY);
+                    if (raw) {
+                        var p = JSON.parse(raw);
+                        return {
+                            title: p.title || DEFAULT_CONFIG.title,
+                            gameBadge: p.gameBadge || DEFAULT_CONFIG.gameBadge,
+                            ad1Url: p.ad1Url || DEFAULT_CONFIG.ad1Url,
+                            ad2Url: p.ad2Url || DEFAULT_CONFIG.ad2Url,
+                            waitSeconds: Math.max(1, Math.min(60, parseInt(p.waitSeconds, 10) || 5)),
+                            scriptCode: (typeof p.scriptCode === "string" && p.scriptCode.length > 0) ? p.scriptCode : DEFAULT_CONFIG.scriptCode
+                        };
+                    }
+                } catch (e) {}
+                return {
+                    title: DEFAULT_CONFIG.title,
+                    gameBadge: DEFAULT_CONFIG.gameBadge,
+                    ad1Url: DEFAULT_CONFIG.ad1Url,
+                    ad2Url: DEFAULT_CONFIG.ad2Url,
+                    waitSeconds: DEFAULT_CONFIG.waitSeconds,
+                    scriptCode: DEFAULT_CONFIG.scriptCode
+                };
+            }
+
+            function saveConfig(cfg) {
+                try {
+                    storageSet(STORAGE_KEY, JSON.stringify(cfg));
+                } catch (e) {}
+            }
+
+            var config = loadConfig();
+            var step1Done = false;
+            var step2Done = false;
+
+            // Real Ad-Gate tracking state
+            var activeCheckStep = 0; // 0 = none, 1 = Ad 1, 2 = Ad 2
+            var leftTimestamp = 0;
+            var didLeavePage = false;
+            var liveStatusTimer = null;
+            var toastTimer = null;
+
+            function getEl(id) {
+                return document.getElementById(id);
+            }
+
+            function showToast(message, isWarn) {
+                var toast = getEl("toast");
+                if (!toast) return;
+                toast.textContent = message;
+                toast.className = "toast show" + (isWarn ? " warn" : "");
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () {
+                    toast.className = "toast" + (isWarn ? " warn" : "");
+                }, 2800);
+            }
+
+            function showAlert(message, type) {
+                var box = getEl("alertBox");
+                if (!box) return;
+                if (!message) {
+                    box.className = "alert-box";
+                    box.textContent = "";
+                    return;
+                }
+                box.className = "alert-box show " + (type || "waiting");
+                box.textContent = message;
+            }
+
+            function stopLiveStatusTimer() {
+                if (liveStatusTimer) {
+                    clearInterval(liveStatusTimer);
+                    liveStatusTimer = null;
+                }
+            }
+
+            function safeOpenUrl(url) {
+                if (!url) return;
+                try {
+                    window.open(url, "_blank", "noopener,noreferrer");
+                } catch (e) {}
+            }
+
+            function renderAdminLockUi() {
+                var lockBtn = getEl("btnFooterLock");
+                if (!lockBtn) return;
+                if (adminUnlockedSession) {
+                    lockBtn.className = "btn-footer-lock show";
+                } else {
+                    lockBtn.className = "btn-footer-lock";
+                }
+            }
+
+            function renderConfig() {
+                getEl("uiTitle").textContent = config.title;
+                getEl("uiGameBadge").textContent = "🎮 " + config.gameBadge;
+                getEl("uiSubtitle").textContent =
+                    "กดดูโฆษณาให้ครบทั้ง 2 ขั้นตอน (ค้างหน้าโฆษณาอย่างน้อย " + config.waitSeconds + " วินาทีต่ออัน) เพื่อปลดล็อกสคริปต์";
+                getEl("scriptCodeDisplay").textContent = config.scriptCode;
+                renderAdminLockUi();
+            }
+
+            function updateProgress() {
+                var doneCount = (step1Done ? 1 : 0) + (step2Done ? 1 : 0);
+                var pct = doneCount * 50;
+                var fill = getEl("progressFill");
+                var text = getEl("progressText");
+
+                fill.style.width = pct + "%";
+                text.textContent = pct + "%";
+
+                if (doneCount === 2) {
+                    fill.className = "progress-fill done";
+                    text.className = "pct done";
+                    getEl("scriptSection").className = "script-section unlocked";
+                    getEl("lockedNotice").style.display = "none";
+                    getEl("unlockedContent").className = "unlocked-content show";
+                } else {
+                    fill.className = "progress-fill";
+                    text.className = "pct";
+                    getEl("scriptSection").className = "script-section";
+                    getEl("lockedNotice").style.display = "block";
+                    getEl("unlockedContent").className = "unlocked-content";
+                }
+            }
+
+            function startAdStep(step) {
+                if (step === 1 && step1Done) return;
+                if (step === 2 && (!step1Done || step2Done)) return;
+
+                var targetUrl = step === 1 ? config.ad1Url : config.ad2Url;
+                var btn = getEl(step === 1 ? "btnStep1" : "btnStep2");
+                var statusEl = getEl(step === 1 ? "statusStep1" : "statusStep2");
+
+                activeCheckStep = step;
+                leftTimestamp = Date.now();
+                didLeavePage = false;
+
+                btn.className = "btn-step waiting";
+                statusEl.textContent = "กำลังตรวจสอบ...";
+
+                showAlert(
+                    "⏳ กำลังรอตรวจสอบโฆษณาอันที่ " + step + " — กรุณาค้างอยู่ที่หน้าโฆษณาอย่างน้อย " + config.waitSeconds + " วินาที แล้วค่อยย้อนกลับมา",
+                    "waiting"
+                );
+
+                stopLiveStatusTimer();
+                liveStatusTimer = setInterval(function () {
+                    if (activeCheckStep === 0) {
+                        stopLiveStatusTimer();
+                        return;
+                    }
+                    var sec = Math.floor((Date.now() - leftTimestamp) / 1000);
+                    var remaining = Math.max(0, config.waitSeconds - sec);
+                    statusEl.textContent = remaining > 0 ? ("เหลือ " + remaining + "วิ (" + sec + "วิ)") : "ครบเวลาแล้ว!";
+                }, 250);
+
+                safeOpenUrl(targetUrl);
+            }
+
+            function verifyReturn() {
+                if (activeCheckStep === 0) return;
+
+                var elapsedMs = Date.now() - leftTimestamp;
+                var elapsedSec = Math.floor(elapsedMs / 1000);
+                var requiredSec = config.waitSeconds;
+                var step = activeCheckStep;
+
+                var btn = getEl(step === 1 ? "btnStep1" : "btnStep2");
+                var iconEl = getEl(step === 1 ? "iconStep1" : "iconStep2");
+                var textEl = getEl(step === 1 ? "textStep1" : "textStep2");
+                var statusEl = getEl(step === 1 ? "statusStep1" : "statusStep2");
+
+                stopLiveStatusTimer();
+                activeCheckStep = 0;
+
+                if (elapsedSec >= requiredSec) {
+                    if (step === 1) {
+                        step1Done = true;
+                        btn.className = "btn-step completed";
+                        btn.disabled = true;
+                        iconEl.textContent = "✅";
+                        textEl.textContent = "ดูโฆษณาอันที่ 1 (ผ่านแล้ว)";
+                        statusEl.textContent = "สำเร็จ";
+
+                        var btn2 = getEl("btnStep2");
+                        btn2.disabled = false;
+                        btn2.className = "btn-step active";
+                        getEl("statusStep2").textContent = "แตะเพื่อดู";
+
+                        showAlert("✅ ผ่านโฆษณาอันที่ 1 แล้ว! แตะดูโฆษณาอันที่ 2 ต่อได้เลย", "success");
+                        showToast("ผ่านโฆษณาอันที่ 1 แล้ว!");
+                    } else if (step === 2) {
+                        step2Done = true;
+                        btn.className = "btn-step completed";
+                        btn.disabled = true;
+                        iconEl.textContent = "✅";
+                        textEl.textContent = "ดูโฆษณาอันที่ 2 (ผ่านแล้ว)";
+                        statusEl.textContent = "สำเร็จ";
+
+                        showAlert("🎉 ผ่านครบทั้ง 2 ขั้นตอนแล้ว! ปลดล็อกสคริปต์เรียบร้อย", "success");
+                        showToast("ปลดล็อกสคริปต์เรียบร้อยแล้ว!");
+                    }
+                    updateProgress();
+                } else {
+                    btn.className = "btn-step active";
+                    statusEl.textContent = "ลองใหม่";
+                    var msg = "คุณดูโฆษณาไม่ครบ " + requiredSec + " วินาที (ดูไปแค่ " + elapsedSec + " วิ) กรุณากดดูใหม่อีกครั้ง!";
+                    showAlert("⚠️ " + msg, "danger");
+                    showToast("ดูโฆษณาไม่ครบ " + requiredSec + " วินาที", true);
+                }
+            }
+
+            document.addEventListener("visibilitychange", function () {
+                if (activeCheckStep === 0) return;
+                if (document.hidden) {
+                    didLeavePage = true;
+                } else if (didLeavePage) {
+                    didLeavePage = false;
+                    verifyReturn();
+                }
+            });
+
+            window.addEventListener("blur", function () {
+                if (activeCheckStep !== 0) {
+                    didLeavePage = true;
+                }
+            });
+
+            window.addEventListener("focus", function () {
+                if (activeCheckStep !== 0 && didLeavePage) {
+                    didLeavePage = false;
+                    verifyReturn();
+                }
+            });
+
+            function copyScript() {
+                if (!step1Done || !step2Done) {
+                    showToast("กรุณาปลดล็อกให้ครบก่อน", true);
+                    return;
+                }
+                var code = config.scriptCode;
+
+                function fallbackCopy() {
+                    try {
+                        var ta = document.createElement("textarea");
+                        ta.value = code;
+                        ta.setAttribute("readonly", "");
+                        ta.style.position = "fixed";
+                        ta.style.top = "-9999px";
+                        ta.style.left = "-9999px";
+                        document.body.appendChild(ta);
+                        ta.select();
+                        ta.setSelectionRange(0, ta.value.length);
+                        var ok = document.execCommand("copy");
+                        document.body.removeChild(ta);
+                        if (ok) {
+                            showToast("คัดลอกสคริปต์เรียบร้อยแล้ว!");
+                        } else {
+                            showToast("คัดลอกไม่สำเร็จ กรุณาเลือกโค้ดเอง", true);
+                        }
+                    } catch (e) {
+                        showToast("คัดลอกไม่สำเร็จ กรุณาเลือกโค้ดเอง", true);
+                    }
+                }
+
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+                    navigator.clipboard.writeText(code).then(function () {
+                        showToast("คัดลอกสคริปต์เรียบร้อยแล้ว!");
+                    }).catch(function () {
+                        fallbackCopy();
+                    });
+                } else {
+                    fallbackCopy();
+                }
+            }
+
+            function resetAll() {
+                stopLiveStatusTimer();
+                activeCheckStep = 0;
+                didLeavePage = false;
+                step1Done = false;
+                step2Done = false;
+
+                var btn1 = getEl("btnStep1");
+                btn1.className = "btn-step active";
+                btn1.disabled = false;
+                getEl("iconStep1").textContent = "📢";
+                getEl("textStep1").textContent = "ดูโฆษณาอันที่ 1";
+                getEl("statusStep1").textContent = "แตะเพื่อดู";
+
+                var btn2 = getEl("btnStep2");
+                btn2.className = "btn-step";
+                btn2.disabled = true;
+                getEl("iconStep2").textContent = "📺";
+                getEl("textStep2").textContent = "ดูโฆษณาอันที่ 2";
+                getEl("statusStep2").textContent = "รอขั้นที่ 1";
+
+                showAlert("", "");
+                updateProgress();
+                showToast("รีเซ็ตความคืบหน้าเรียบร้อยแล้ว");
+            }
+
+            // PIN Gate & Admin Modal
+            function openPinModal() {
+                var input = getEl("pinInput");
+                var err = getEl("pinError");
+                input.value = "";
+                input.className = "pin-input";
+                err.className = "pin-error";
+                getEl("pinModal").className = "modal-backdrop open";
+                setTimeout(function () {
+                    try { input.focus(); } catch (e) {}
+                }, 40);
+            }
+
+            function closePinModal() {
+                var input = getEl("pinInput");
+                var err = getEl("pinError");
+                input.value = "";
+                input.className = "pin-input";
+                err.className = "pin-error";
+                getEl("pinModal").className = "modal-backdrop";
+            }
+
+            function appendPinDigit(digit) {
+                var input = getEl("pinInput");
+                if (input.value.length < 12) {
+                    input.value += String(digit);
+                }
+                getEl("pinError").className = "pin-error";
+            }
+
+            function backspacePinDigit() {
+                var input = getEl("pinInput");
+                input.value = input.value.slice(0, -1);
+                getEl("pinError").className = "pin-error";
+            }
+
+            function verifyPinSubmit(e) {
+                if (e && typeof e.preventDefault === "function") {
+                    e.preventDefault();
+                }
+                var input = getEl("pinInput");
+                var err = getEl("pinError");
+                var entered = String(input.value || "").trim();
+
+                if (entered === ADMIN_PIN) {
+                    adminUnlockedSession = true;
+                    renderAdminLockUi();
+                    closePinModal();
+                    openAdminSettingsModal();
+                    showToast("ยืนยันตัวตนแอดมินสำเร็จ");
+                } else {
+                    input.value = "";
+                    input.className = "pin-input error";
+                    err.className = "pin-error show";
+                    showToast("รหัสผ่านไม่ถูกต้อง", true);
+                    setTimeout(function () {
+                        input.className = "pin-input";
+                        try { input.focus(); } catch (errFocus) {}
+                    }, 320);
+                }
+            }
+
+            function openAdminSettingsModal() {
+                getEl("inputTitle").value = config.title;
+                getEl("inputBadge").value = config.gameBadge;
+                getEl("inputAd1Url").value = config.ad1Url;
+                getEl("inputAd2Url").value = config.ad2Url;
+                getEl("inputWait").value = String(config.waitSeconds);
+                getEl("inputScript").value = config.scriptCode;
+                getEl("adminModal").className = "modal-backdrop open";
+            }
+
+            function openAdmin() {
+                if (adminUnlockedSession) {
+                    openAdminSettingsModal();
+                } else {
+                    openPinModal();
+                }
+            }
+
+            function closeAdmin() {
+                getEl("adminModal").className = "modal-backdrop";
+            }
+
+            function lockAdminSession() {
+                adminUnlockedSession = false;
+                renderAdminLockUi();
+                closeAdmin();
+                showToast("ล็อกแอดมินเรียบร้อยแล้ว");
+            }
+
+            function saveAdmin() {
+                var waitVal = parseInt(getEl("inputWait").value, 10);
+                config = {
+                    title: getEl("inputTitle").value.trim() || DEFAULT_CONFIG.title,
+                    gameBadge: getEl("inputBadge").value.trim() || DEFAULT_CONFIG.gameBadge,
+                    ad1Url: getEl("inputAd1Url").value.trim() || DEFAULT_CONFIG.ad1Url,
+                    ad2Url: getEl("inputAd2Url").value.trim() || DEFAULT_CONFIG.ad2Url,
+                    waitSeconds: Math.max(1, Math.min(60, isNaN(waitVal) ? 5 : waitVal)),
+                    scriptCode: getEl("inputScript").value.length > 0 ? getEl("inputScript").value : DEFAULT_CONFIG.scriptCode
+                };
+                saveConfig(config);
+                renderConfig();
+                closeAdmin();
+                showToast("บันทึกการตั้งค่าเรียบร้อยแล้ว!");
+            }
+
+            function restoreDefault() {
+                config = {
+                    title: DEFAULT_CONFIG.title,
+                    gameBadge: DEFAULT_CONFIG.gameBadge,
+                    ad1Url: DEFAULT_CONFIG.ad1Url,
+                    ad2Url: DEFAULT_CONFIG.ad2Url,
+                    waitSeconds: DEFAULT_CONFIG.waitSeconds,
+                    scriptCode: DEFAULT_CONFIG.scriptCode
+                };
+                saveConfig(config);
+                getEl("inputTitle").value = config.title;
+                getEl("inputBadge").value = config.gameBadge;
+                getEl("inputAd1Url").value = config.ad1Url;
+                getEl("inputAd2Url").value = config.ad2Url;
+                getEl("inputWait").value = String(config.waitSeconds);
+                getEl("inputScript").value = config.scriptCode;
+                renderConfig();
+                showToast("คืนค่าเริ่มต้นเรียบร้อยแล้ว!");
+            }
+
+            // Expose inline handlers on window for reliable execution
+            window.startAdStep = startAdStep;
+            window.copyScript = copyScript;
+            window.resetAll = resetAll;
+            window.openAdmin = openAdmin;
+            window.closePinModal = closePinModal;
+            window.appendPinDigit = appendPinDigit;
+            window.backspacePinDigit = backspacePinDigit;
+            window.verifyPinSubmit = verifyPinSubmit;
+            window.closeAdmin = closeAdmin;
+            window.lockAdminSession = lockAdminSession;
+            window.saveAdmin = saveAdmin;
+            window.restoreDefault = restoreDefault;
+
+            function init() {
+                renderConfig();
+                updateProgress();
+
+                getEl("pinModal").addEventListener("click", function (e) {
+                    if (e.target === getEl("pinModal")) {
+                        closePinModal();
+                    }
+                });
+
+                getEl("adminModal").addEventListener("click", function (e) {
+                    if (e.target === getEl("adminModal")) {
+                        closeAdmin();
+                    }
+                });
+            }
+
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", init);
+            } else {
+                init();
+            }
+        })();
+    </script>
+</body>
+</html>
+```
